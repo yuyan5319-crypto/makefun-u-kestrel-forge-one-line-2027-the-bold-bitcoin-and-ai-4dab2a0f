@@ -19,8 +19,17 @@ def main() -> None:
         path = "/output/entry.txt"
     else:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    expected = LINE + "\n"
     with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+        f.write(expected)
+    # Verify the write landed intact: a truncated or partial entry.txt
+    # would be scored as a broken entry, so fail loudly instead.
+    with open(path, "r", encoding="utf-8") as f:
+        if f.read() != expected:
+            raise RuntimeError(f"entry.txt verification failed: {path!r}")
     print(LINE)
 
 
